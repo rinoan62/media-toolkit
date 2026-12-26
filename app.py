@@ -11,15 +11,32 @@ from core.config import OUTPUT_DIR
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 ** 3
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+PUBLIC_MODE = os.environ.get("PUBLIC_MODE") == "1"
+ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*")
 
 
 @app.before_request
 def local_only():
-    # chặn website lạ điều khiển app qua trình duyệt (CSRF / DNS rebinding)
-    if request.host.split(":")[0] not in ALLOWED_HOSTS:
+    if request.method == "OPTIONS":
+        return ("", 204)
+    # chặn website lạ điều khiển app qua trình duyệt khi chạy cục bộ (CSRF / DNS rebinding)
+    if not PUBLIC_MODE and request.host.split(":")[0] not in ALLOWED_HOSTS:
         abort(403)
     if request.method in ("POST", "DELETE") and request.headers.get("X-Toolkit") != "1":
         abort(403)
+
+
+@app.after_request
+def add_cors_headers(resp):
+    if PUBLIC_MODE:
+        origin = request.headers.get("Origin")
+        if ALLOWED_ORIGINS == "*":
+            resp.headers["Access-Control-Allow-Origin"] = origin or "*"
+        elif origin and origin in {o.strip() for o in ALLOWED_ORIGINS.split(",")}:
+            resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Toolkit"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
+    return resp
 
 
 def data():
@@ -39,6 +56,11 @@ def index():
     return send_file(Path(app.root_path) / "templates" / "index.html")
 
 
+@app.get("/api/health")
+def health():
+    return jsonify(ok=True, public=PUBLIC_MODE)
+
+
 @app.post("/api/preview")
 def preview():
     urls = urls_from(data().get("urls", ""))
@@ -56,8 +78,14 @@ def download():
     urls = urls_from(d.get("urls", ""))
     if not urls:
         return error("Chưa có link hợp lệ")
+    start, end = d.get("start"), d.get("end")
+    try:
+        downloader.parse_range(start, end)
+    except ValueError as e:
+        return error(str(e))
     mode, quality = d.get("mode", "mp4"), str(d.get("quality", "1080"))
-    ids = [jobs.submit("download", url, lambda job, u=url: downloader.download(job, u, mode, quality))["id"]
+    ids = [jobs.submit("download", url,
+                       lambda job, u=url, s=start, e=end: downloader.download(job, u, mode, quality, s, e))["id"]
            for url in urls]
     return jsonify(ids=ids)
 
@@ -95,8 +123,14 @@ def delogo():
 
 @app.post("/api/audio")
 def audio():
-    name = str(data().get("file", ""))
-    return jsonify(jobs.submit("audio", name, lambda job: video.to_mp3(job, name)))
+    d = data()
+    name = str(d.get("file", ""))
+    start, end = d.get("start"), d.get("end")
+    try:
+        downloader.parse_range(start, end)
+    except ValueError as e:
+        return error(str(e))
+    return jsonify(jobs.submit("audio", name, lambda job: video.to_mp3(job, name, start, end)))
 
 
 @app.post("/api/transcribe")
@@ -174,6 +208,7 @@ def delete_file(name):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    print(f"Mở http://127.0.0.1:{port} — file lưu tại {OUTPUT_DIR}")
-    app.run(host="127.0.0.1", port=port, threaded=True)
+    host = os.environ.get("HOST", "0.0.0.0" if PUBLIC_MODE else "127.0.0.1")
+    port = int(os.environ.get("PORT", 7860 if PUBLIC_MODE else 5000))
+    print(f"Mở http://{host}:{port} — file lưu tại {OUTPUT_DIR} (PUBLIC_MODE={PUBLIC_MODE})")
+    app.run(host=host, port=port, threaded=True)

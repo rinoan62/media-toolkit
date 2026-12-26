@@ -1,52 +1,50 @@
-# Media Toolkit
+# Media Toolkit (Open Source)
 
-Web app chạy trên máy: tải video/ảnh, xoá logo, văn bản thành MP3, video thành văn bản.
+Bộ công cụ xử lý media mã nguồn mở (MIT License): tải video/ảnh, chọn khoảng thời gian tải/cắt MP3 (`MM:SS` → `MM:SS`), xoá logo/watermark, tách âm thanh, văn bản thành giọng đọc MP3, video thành văn bản, xoá nền ảnh, chỉnh sửa/nén ảnh, nâng cấp ảnh 2x, tạo phụ đề `.srt` và slide thuyết trình.
 
-**Phải chạy `python app.py` rồi mở http://127.0.0.1:5000. Mở trực tiếp file HTML sẽ không hoạt động.**
-Tải media và đọc văn bản cần có mạng; tạo slide chạy offline.
+## Tính năng hoạt động ở đâu?
 
-## Cài đặt
+| Nhóm công cụ | GitHub Pages (Web tĩnh) | Backend Python (Local / Termux / Docker) |
+| :--- | :---: | :---: |
+| Xoá nền ảnh, Chỉnh sửa & nén ảnh, Nâng cấp ảnh 2x, Phụ đề `.srt`, Xem trước Slide, Viral Hooks | Có | Có |
+| Tải video/ảnh, Tải/cắt MP3 theo khoảng thời gian, Xoá logo video, Giọng đọc AI (`edge-tts`), Video → Văn bản, Xuất `.pptx` | Cần gắn link backend ở nút **⚙️ Server** | Có sẵn |
+
+## 1. Chạy miễn phí online cho mọi người (GitHub + Hugging Face Spaces / Render)
+
+GitHub Pages chỉ host giao diện tĩnh, nên để ai vào link cũng dùng được 100% tính năng backend:
+
+1. **Cách nhanh nhất (Hugging Face Spaces - miễn phí):**
+   - Tạo Space mới trên Hugging Face → chọn **SDK: Docker (Blank)** → đẩy repo này lên (đã có sẵn `Dockerfile` mở cổng `7860` và bật `PUBLIC_MODE=1`).
+   - Mở thẳng link Space để dùng đủ 100% tính năng, **hoặc** dán link Space đó vào nút **⚙️ Server** trên trang GitHub Pages (hoặc chia sẻ link dạng `https://<user>.github.io/media-toolkit/?api=https://<space>.hf.space`).
+2. **Hoặc dùng Render:** kết nối repo GitHub này trên Render (đã có sẵn `render.yaml` + `Dockerfile`).
+
+## 2. Chạy trên máy cá nhân / Termux
 
 Ubuntu: `sudo apt install ffmpeg python3-venv`
 Arch: `sudo pacman -S ffmpeg python`
 Windows: `winget install Python.Python.3.12 Gyan.FFmpeg`
 
-    python -m venv .venv
-    source .venv/bin/activate      # Windows: .venv\Scripts\activate
-    pip install -r requirements.txt
-    python app.py
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+Mở `http://127.0.0.1:5000`.
 
-Mở http://127.0.0.1:5000
+**Termux (Android):**
+```bash
+pkg install -y python python-lxml ffmpeg
+pip install -r requirements.txt
+python app.py
+```
 
-Termux (Android):
+## 3. Kiểm thử
 
-    pkg install python python-lxml ffmpeg
-    pip install -r requirements.txt
-    python app.py
+```bash
+python -m unittest discover -v tests
+```
 
-## Tùy chọn thêm
+## Giấy phép
 
-    pip install -r requirements-optional.txt
-
-`opencv-python-headless` để tự dò logo, `faster-whisper` để nhận dạng giọng nói khi video không có phụ đề
-(lần đầu tải model). Termux: `pkg install python-opencv`; faster-whisper có thể không cài được.
-
-## Tùy chọn (biến môi trường)
-
-- `OUTPUT_DIR`: thư mục lưu file (mặc định `downloads/`)
-- `PORT`: cổng (mặc định 5000)
-- `COOKIES_FILE`: file cookie cho trang cần đăng nhập
-
-## Cú pháp dàn ý
-
-`#` tên bài, `##` tên slide, `-` ý, thụt lề để tạo ý phụ.
-
-## Lưu ý
-
-- Tải lỗi: chạy `pip install -U yt-dlp`.
-- edge-tts dùng dịch vụ của Microsoft, có thể bị giới hạn khi gọi nhiều.
-- Chỉ tải nội dung bạn có quyền sử dụng.
-
-## Kiểm thử
-
-    python -m unittest discover tests
+Phát hành theo giấy phép **MIT** — xem file `LICENSE`. Chỉ tải và chỉnh sửa nội dung bạn có quyền sử dụng.

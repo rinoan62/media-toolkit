@@ -980,6 +980,7 @@
 
       <!-- Right Controls -->
       <div class="nav-right">
+        <button class="icon-circle" title="Cấu hình Server Backend" onclick="setApiServer()" aria-label="Cấu hình Server">⚙️</button>
         <button class="icon-circle" onclick="openSearch()" aria-label="Tìm kiếm công cụ">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         </button>
@@ -1485,6 +1486,10 @@
           body.innerHTML = `
             <div class="info-box">Chỉ xoá logo trên nội dung của bạn hoặc được phép chỉnh sửa.</div>
             <input id="vh-url" class="inp" type="url" placeholder="Dán link video hoặc ảnh..." />
+            <div class="g2">
+              <div><label class="lbl">⏱️ Từ lúc (tuỳ chọn)</label><input id="vh-start" class="inp" type="text" placeholder="00:00 (để trống = từ đầu)" /></div>
+              <div><label class="lbl">⏱️ Đến lúc (tuỳ chọn)</label><input id="vh-end" class="inp" type="text" placeholder="01:30 (để trống = đến hết)" /></div>
+            </div>
             <div class="g3">
               <select id="vh-q" class="sel"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select>
               <button class="btn-primary" onclick="vhGet('mp4')">⬇️ Tải video / ảnh</button>
@@ -1727,13 +1732,33 @@ Giọng đọc AI TTS | Phụ đề SRT & Slide đẹp
     // =========================================================================
     // TOOL 1: TẢI & XOÁ LOGO, TTS, VIDEO -> CHỮ (dùng backend Python)
     // =========================================================================
+    let API_BASE = (() => {
+      const q = new URLSearchParams(location.search).get('api');
+      if (q !== null) {
+        const clean = q.trim().replace(/\/+$/, '');
+        try { localStorage.setItem('mt_api_base', clean); } catch (_) {}
+        return clean;
+      }
+      try { return (localStorage.getItem('mt_api_base') || '').replace(/\/+$/, ''); } catch (_) { return ''; }
+    })();
+    function setApiServer() {
+      const val = prompt('Nhập URL backend Python (ví dụ: https://ten-space.hf.space hoặc để trống nếu chạy localhost):', API_BASE);
+      if (val === null) return;
+      API_BASE = val.trim().replace(/\/+$/, '');
+      try { localStorage.setItem('mt_api_base', API_BASE); } catch (_) {}
+      toast(API_BASE ? 'Đã lưu server: ' + API_BASE : 'Đã đặt về server mặc định (cùng tên miền).');
+    }
     async function api(url, body) {
       const form = body instanceof FormData;
+      const fullUrl = (API_BASE || '') + url;
       let r;
       try {
-        r = await fetch(url, { method: body ? 'POST' : 'GET', body: body && (form ? body : JSON.stringify(body)),
+        r = await fetch(fullUrl, { method: body ? 'POST' : 'GET', body: body && (form ? body : JSON.stringify(body)),
           headers: form ? { 'X-Toolkit': '1' } : { 'X-Toolkit': '1', 'Content-Type': 'application/json' } });
-      } catch (_) { throw new Error('Chưa chạy server. Gõ "python app.py" rồi mở http://127.0.0.1:5000'); }
+      } catch (_) { throw new Error('Không kết nối được server Python. Chạy "python app.py" rồi mở http://127.0.0.1:5000 hoặc gắn link backend (Hugging Face Spaces / Render) ở nút ⚙️ Server.'); }
+      if (r.status === 405 && !API_BASE) {
+        throw new Error('GitHub Pages chỉ chạy web tĩnh, không chạy được Python/FFmpeg. Hãy chạy "python app.py" trên máy/Termux hoặc bấm nút ⚙️ Server để gắn link backend (Hugging Face Spaces / Render).');
+      }
       const d = await r.json().catch(() => null);
       if (!r.ok || d === null) throw new Error((d && d.error) || 'Server lỗi ' + r.status);
       return d;
@@ -1752,7 +1777,7 @@ Giọng đọc AI TTS | Phụ đề SRT & Slide đẹp
         await new Promise(res => setTimeout(res, 1000));
       }
     }
-    const fileUrl = f => '/files/' + encodeURIComponent(f);
+    const fileUrl = f => (API_BASE || '') + '/files/' + encodeURIComponent(f);
     const dlLink = f => `<a href="${fileUrl(f)}?dl=1" class="btn-primary" style="word-break:break-all;">⬇️ ${esc(f)}</a>`;
     const isImg = f => /\.(jpe?g|png|webp)$/i.test(f);
     const isAud = f => /\.(mp3|wav|m4a|ogg|opus|flac)$/i.test(f);
@@ -1768,7 +1793,8 @@ Giọng đọc AI TTS | Phụ đề SRT & Slide đẹp
       if (!url) return toast('Vui lòng dán link.');
       try {
         status('vh-status', '⏳ Đang tải...');
-        const { ids } = await api('/api/download', { urls: url, mode, quality: document.getElementById('vh-q').value });
+        const start = (document.getElementById('vh-start')?.value || '').trim(), end = (document.getElementById('vh-end')?.value || '').trim();
+        const { ids } = await api('/api/download', { urls: url, mode, quality: document.getElementById('vh-q').value, start, end });
         const files = [];
         for (const id of ids) files.push(...(await waitJob(id, j => status('vh-status', `⏳ Đang tải... ${j.progress}%`))).files);
         status('vh-status', '✅ Tải xong');
@@ -1838,7 +1864,7 @@ Giọng đọc AI TTS | Phụ đề SRT & Slide đẹp
       } catch (e) { status('vh-status', '⚠️ ' + e.message); }
     }
     function vhClean() { if (vhFile) vhRun('/api/delogo', { file: vhFile, box: vhB }, '⏳ Đang xoá logo, video dài sẽ mất vài phút...'); }
-    function vhAudio() { if (vhFile) vhRun('/api/audio', { file: vhFile }, '⏳ Đang tách âm thanh...'); }
+    function vhAudio() { if (!vhFile) return; const start = (document.getElementById('vh-start')?.value || '').trim(), end = (document.getElementById('vh-end')?.value || '').trim(); vhRun('/api/audio', { file: vhFile, start, end }, '⏳ Đang tách/cắt MP3...'); }
 
     let voices = [];
     async function ttsInit() {

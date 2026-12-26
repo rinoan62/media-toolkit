@@ -106,8 +106,18 @@ def remove_logo(job, name, box):
     job["files"].append(out.name)
 
 
-def to_mp3(job, name):
+def to_mp3(job, name, start=None, end=None):
+    from .downloader import parse_range
     path = resolve(name)
+    s, e = parse_range(start, end)
     out = OUTPUT_DIR / f"{path.stem[:60]}-{uuid.uuid4().hex[:6]}.mp3"
-    _run(["-i", str(path), "-vn", "-b:a", "192k", str(out)])
+    args = []
+    if s is not None:
+        args += ["-ss", f"{s:.3f}"]
+    args += ["-i", str(path)]
+    if e is not None:
+        dur = e - (s or 0.0)
+        args += ["-t", f"{dur:.3f}"]
+    args += ["-vn", "-b:a", "192k", str(out)]
+    _run(args)
     job["files"].append(out.name)

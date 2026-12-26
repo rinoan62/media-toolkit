@@ -76,5 +76,29 @@ class Tests(unittest.TestCase):
         self.assertEqual(transcribe.pick_track(info, "en"), "en")
 
 
+    def test_time_range_and_trim_mp3(self):
+        import subprocess
+        from core import downloader, video
+        self.assertEqual(downloader.parse_range("00:30", "01:45"), (30.0, 105.0))
+        self.assertEqual(downloader.parse_range("1:02:03", None), (3723.0, None))
+        with self.assertRaises(ValueError):
+            downloader.parse_range("02:00", "01:00")
+        out = Path(os.environ["OUTPUT_DIR"]) / "tone.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=440:duration=4",
+                        "-c:a", "aac", str(out)], check=True)
+        res = self.c.post("/api/audio", json={"file": "tone.mp4", "start": "00:01", "end": "00:02.5"}, headers=H)
+        self.assertEqual(res.status_code, 200)
+        jid = res.get_json()["id"]
+        for _ in range(100):
+            if jobs.JOBS[jid]["status"] in ("done", "error"):
+                break
+            time.sleep(0.05)
+        self.assertEqual(jobs.JOBS[jid]["status"], "done")
+        mp3 = Path(os.environ["OUTPUT_DIR"]) / jobs.JOBS[jid]["files"][0]
+        dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                             "-of", "default=nw=1:nk=1", str(mp3)], text=True).strip())
+        self.assertTrue(1.2 < dur < 1.8, f"Unexpected trimmed duration: {dur}")
+
+
 if __name__ == "__main__":
     unittest.main()

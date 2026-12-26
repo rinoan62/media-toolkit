@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import uuid
 from pathlib import Path
@@ -10,6 +11,41 @@ from .config import OUTPUT_DIR
 HEIGHTS = {"720", "1080", "2160"}
 NO_WM = "[format_note!*=?watermarked]"  # TikTok gắn nhãn này cho bản có logo
 IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+
+
+def parse_time(value):
+    """Chuyển chuỗi thời gian (SS, MM:SS, HH:MM:SS) sang giây (float) hoặc None."""
+    if value is None:
+        return None
+    s = str(value).strip()
+    if not s:
+        return None
+    parts = s.split(":")
+    if len(parts) > 3:
+        raise ValueError("Thời gian không hợp lệ (dùng giây, MM:SS hoặc HH:MM:SS)")
+    try:
+        nums = [float(p) for p in parts]
+    except ValueError:
+        raise ValueError("Thời gian không hợp lệ (dùng giây, MM:SS hoặc HH:MM:SS)")
+    if any(n < 0 for n in nums) or any(n >= 60 for n in nums[1:]):
+        raise ValueError("Giây hoặc phút phải nằm trong khoảng 0-59")
+    sec = 0.0
+    for n in nums:
+        sec = sec * 60.0 + n
+    return sec
+
+
+def parse_range(start=None, end=None):
+    """Kiểm tra cặp thời gian bắt đầu / kết thúc (tính bằng giây)."""
+    s = parse_time(start)
+    e = parse_time(end)
+    if s is None and e is None:
+        return None, None
+    if e is not None and s is not None and e <= s:
+        raise ValueError("Thời gian kết thúc phải lớn hơn thời gian bắt đầu")
+    if e is not None and e <= 0:
+        raise ValueError("Thời gian kết thúc phải lớn hơn 0")
+    return s, e
 
 
 def _base_opts():
@@ -34,12 +70,13 @@ def preview(url):
     }
 
 
-def build_options(mode, quality):
+def build_options(mode, quality, start=None, end=None):
     """mode: mp4 | mp3 | wav"""
     if mode not in {"mp4", "mp3", "wav"}:
         raise ValueError("Định dạng không hợp lệ")
     if not shutil.which("ffmpeg"):
         raise RuntimeError("Chưa cài ffmpeg")
+    s, e = parse_range(start, end)
     opts = {**_base_opts(), "ignoreerrors": "only_download",
             "outtmpl": str(OUTPUT_DIR / "%(title).100B [%(id)s].%(ext)s")}
     if mode == "mp4":
@@ -50,6 +87,10 @@ def build_options(mode, quality):
     else:
         opts.update(format=f"ba/b{NO_WM}/ba/b", postprocessors=[
             {"key": "FFmpegExtractAudio", "preferredcodec": mode, "preferredquality": "192"}])
+    if s is not None or e is not None:
+        from yt_dlp.utils import download_range_func
+        opts["download_ranges"] = download_range_func(None, [(s or 0.0, e if e is not None else float("inf"))])
+        opts["force_keyframes_at_cuts"] = True
     return opts
 
 
@@ -69,7 +110,7 @@ def download_image(job, url):
     return True
 
 
-def download(job, url, mode, quality):
+def download(job, url, mode, quality, start=None, end=None):
     if download_image(job, url):
         return
     import yt_dlp
@@ -82,7 +123,7 @@ def download(job, url, mode, quality):
     def on_file(path):
         job["files"].append(Path(path).name)
 
-    opts = build_options(mode, quality)
+    opts = build_options(mode, quality, start=start, end=end)
     opts.update(progress_hooks=[on_progress], post_hooks=[on_file])
     with yt_dlp.YoutubeDL(opts) as ydl:
         code = ydl.download([url])
