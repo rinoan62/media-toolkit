@@ -1,3 +1,9 @@
+---
+title: Media Toolkit
+sdk: docker
+app_port: 7860
+---
+
 # Media Toolkit (Open Source)
 
 Bộ công cụ xử lý media mã nguồn mở (MIT License): tải video/ảnh, chọn khoảng thời gian tải/cắt MP3 (`MM:SS` → `MM:SS`), xoá logo/watermark, tách âm thanh, văn bản thành giọng đọc MP3, video thành văn bản, xoá nền ảnh, chỉnh sửa/nén ảnh, nâng cấp ảnh 2x, tạo phụ đề `.srt` và slide thuyết trình.
