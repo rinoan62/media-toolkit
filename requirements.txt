@@ -1,0 +1,4 @@
+flask>=3.0
+yt-dlp
+edge-tts>=7.0
+python-pptx>=1.0

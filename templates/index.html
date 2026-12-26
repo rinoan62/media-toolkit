@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDIA TOOLKIT — Sáng tạo không giới hạn</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE STYLES (100% INLINE, ZERO EXTERNAL CDN)
+       ========================================================================= */
+    :root {
+      --bg-grad: linear-gradient(160deg, #faf8ff 0%, #f1ebff 50%, #f7f4ff 100%);
+      --primary-grad: linear-gradient(135deg, #6d28d9 0%, #7c3aed 55%, #a855f7 100%);
+      --soft-grad: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%);
+      --primary: #7c3aed;
+      --primary-dark: #6d28d9;
+      --primary-light: #efe8ff;
+      --text: #14112e;
+      --text-muted: #5a5378;
+      --text-light: #7c749c;
+      --card-bg: rgba(255, 255, 255, 0.90);
+      --border: rgba(124, 58, 237, 0.14);
+      --border-strong: rgba(124, 58, 237, 0.28);
+      --shadow-card: 0 10px 30px rgba(109, 40, 217, 0.08);
+      --shadow-hover: 0 16px 38px rgba(109, 40, 217, 0.14);
+      --shadow-glow: 0 10px 26px rgba(124, 58, 237, 0.34);
+      --radius: 22px;
+      --radius-md: 16px;
+      --radius-pill: 9999px;
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg-grad);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient purple/pink radial glows */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    body::before {
+      width: 560px; height: 560px;
+      top: -140px; right: -120px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.22) 0%, rgba(236, 72, 153, 0.08) 45%, transparent 72%);
+    }
+    body::after {
+      width: 480px; height: 480px;
+      bottom: -120px; left: -120px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.16) 0%, rgba(192, 132, 252, 0.06) 50%, transparent 72%);
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================================================
+       2. NAVBAR & LOGO (4 ITEMS ONLY, NO LIEN HE)
+       ========================================================================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-media { color: #14112e; }
+    .brand-toolkit { color: #7c3aed; }
+
+    .nav-menu {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: relative;
+      border-radius: 12px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-item:hover { color: var(--primary); background: rgba(124, 58, 237, 0.06); }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--primary-grad);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      background: rgba(124, 58, 237, 0.07);
+      transition: all 0.2s;
+    }
+    .icon-circle:hover { background: var(--primary-light); color: var(--primary); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-grad);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-glow);
+      transition: transform 0.16s, opacity 0.16s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid #d8b4fe;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.18s;
+    }
+    .btn-outline:hover { background: var(--primary-light); border-color: var(--primary); }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+    }
+
+    .desktop-only { display: none; }
+    .mobile-only { display: inline-flex; }
+
+    /* Mobile slide-down drawer */
+    .mobile-drawer {
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+    .mobile-drawer .nav-item { width: 100%; justify-content: flex-start; }
+    .mobile-drawer .nav-item.active::after { display: none; }
+    .mobile-drawer .nav-item.active { background: var(--primary-light); }
+
+    /* =========================================================================
+       3. SPA PAGES & HERO SECTION
+       ========================================================================= */
+    .page {
+      padding: 28px 0 64px;
+      animation: pageFade 0.28s ease;
+    }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+      padding: 8px 0 34px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background: #efe8ff;
+      border: 1px solid rgba(124, 58, 237, 0.18);
+      color: #6d28d9;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: clamp(36px, 6.2vw, 58px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .hero-title-accent {
+      display: inline-block;
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-curve {
+      display: block;
+      width: 240px;
+      max-width: 85%;
+      height: 14px;
+      margin-top: -2px;
+    }
+    .hero-desc {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      max-width: 470px;
+      margin-bottom: 24px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Hero 3D Floating Composition (Matching Reference Image) */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 310px;
+    }
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 315px;
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: 14px 8px;
+      pointer-events: none;
+    }
+    .sparkle {
+      position: absolute;
+      color: #9333ea;
+      font-size: 16px;
+      font-weight: 900;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .hv-player {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-48%, -50%) rotate(4deg);
+      width: 246px;
+      height: 154px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1b1448 0%, #4c1d95 52%, #a855f7 100%);
+      border: 3px solid #2d1b69;
+      box-shadow: 0 24px 48px rgba(76, 29, 149, 0.36);
+      overflow: hidden;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hv-player-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hv-1080 {
+      position: relative;
+      z-index: 2;
+      align-self: flex-end;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(20, 17, 46, 0.65);
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hv-play {
+      position: relative;
+      z-index: 2;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #5b21b6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    }
+    .hv-bar {
+      position: relative;
+      z-index: 2;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.28);
+      overflow: hidden;
+    }
+    .hv-bar > div { width: 58%; height: 100%; background: #e879f9; border-radius: 99px; }
+
+    .hv-photo {
+      position: absolute;
+      left: 2%;
+      top: 23%;
+      width: 132px;
+      height: 94px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #bae6fd 0%, #c4b5fd 55%, #f5d0fe 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 14px 30px rgba(109, 40, 217, 0.22);
+      transform: rotate(-8deg);
+      overflow: hidden;
+    }
+    .hv-wave-card {
+      position: absolute;
+      right: 1%;
+      top: 39%;
+      width: 138px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1b1448, #3b1c7a);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 16px 32px rgba(76, 29, 149, 0.30);
+      transform: rotate(-8deg);
+    }
+    .hv-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      gap: 3px;
+    }
+    .hv-bars span {
+      flex: 1;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #e879f9 0%, #818cf8 100%);
+    }
+    .hv-ai-cube {
+      position: absolute;
+      left: 48%;
+      bottom: 6%;
+      transform: translateX(-15%) rotate(10deg);
+      width: 82px;
+      height: 82px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #312e81 0%, #6d28d9 60%, #a855f7 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 16px 34px rgba(124, 58, 237, 0.45), inset 0 0 18px rgba(232, 121, 249, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .hv-pill {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(124, 58, 237, 0.16);
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.14);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      z-index: 4;
+    }
+
+    /* =========================================================================
+       4. HOME 4 FEATURE CARDS & 3-ITEM HIGHLIGHT BAR
+       ========================================================================= */
+    .home-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .f-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .f-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+    }
+    .f-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      background: var(--soft-grad);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .f-card h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+    .f-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; max-width: 90%; }
+    .f-motif {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 140px;
+      height: 36px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .f-arrow {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      transition: background 0.2s, color 0.2s;
+    }
+    .f-card:hover .f-arrow { background: var(--primary); color: #ffffff; }
+
+    /* 3-item horizontal pill highlight bar with vertical dividers */
+    .highlight-pill {
+      margin-top: 26px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .hl-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .hl-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .hl-col h4 { font-size: 14px; font-weight: 800; color: var(--text); }
+    .hl-col p { font-size: 12px; color: var(--text-muted); }
+
+    /* =========================================================================
+       5. INNER PAGE BANNERS, FILTERS & 4-COL VERTICAL TOOL CARDS
+       ========================================================================= */
+    .sub-banner {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .sub-banner h1 {
+      font-size: clamp(28px, 4.4vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .sub-banner p { font-size: 14.5px; color: var(--text-muted); max-width: 500px; margin-bottom: 18px; }
+    .banner-art {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-filter {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .pill-filter:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-filter.active {
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+    }
+
+    /* 4-column vertical tool cards */
+    .tool-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .v-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px 38px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .v-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-strong);
+    }
+    .v-card-ico {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--soft-grad);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 4px;
+      box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.12);
+    }
+    .v-card h3 { font-size: 15.5px; font-weight: 800; color: var(--text); }
+    .v-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+    /* About 3 cards */
+    .about-why {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .why-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .why-box h3 { font-size: 17px; font-weight: 800; margin: 10px 0 4px; }
+    .why-box p { font-size: 13.5px; color: var(--text-muted); font-weight: 600; }
+
+    /* =========================================================================
+       6. MINIMAL FOOTER (NO LIEN HE)
+       ========================================================================= */
+    .footer {
+      background: linear-gradient(135deg, #1b133d 0%, #2d1b69 100%);
+      color: #e9d5ff;
+      padding: 26px 0;
+      margin-top: 24px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       7. MODALS & WORKSPACE CONTROLS
+       ========================================================================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(20, 17, 46, 0.56);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 26px 64px rgba(20, 17, 46, 0.30);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: pageFade 0.2s ease;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #f8f5ff;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 { font-size: 17px; font-weight: 900; color: var(--text); }
+    .modal-head p { font-size: 12px; color: var(--text-muted); }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ws-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      background: #f5f0ff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .ws-tab {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .ws-tab.active {
+      background: var(--primary-grad);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.26);
+    }
+    .lbl { display: block; font-size: 12.5px; font-weight: 800; color: var(--text-muted); margin-bottom: 5px; }
+    .inp, .sel, .txt {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e2daf5;
+      background: #faf8ff;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .inp:focus, .sel:focus, .txt:focus { border-color: var(--primary); background: #ffffff; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .g2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .g3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .g4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .dropzone {
+      border: 2px dashed #c4b5fd;
+      background: #faf7ff;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .dropzone:hover { border-color: var(--primary); background: #f3ecff; }
+
+    .info-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8f5ff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .ok-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #065f46;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .code-box {
+      background: #14112e;
+      color: #e9d5ff;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .code-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 800;
+      color: #a78bfa;
+      text-transform: uppercase;
+    }
+    .btn-xs {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .checker {
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .v-stage {
+      position: relative;
+      width: 100%;
+      background: #000000;
+      border-radius: 16px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .v-stage video { width: 100%; max-height: 260px; display: block; margin: 0 auto; }
+    .logo-rect {
+      position: absolute;
+      border: 2px dashed #f43f5e;
+      background: rgba(244, 63, 94, 0.26);
+      border-radius: 6px;
+      cursor: move;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-rect span {
+      background: rgba(225, 29, 72, 0.92);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .slide-box {
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: auto;
+      border: 1px solid var(--border);
+      container-type: inline-size;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #14112e;
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(20, 17, 46, 0.30);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       8. RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (min-width: 640px) {
+      .home-cards { grid-template-columns: repeat(2, 1fr); }
+      .tool-grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .g2 { grid-template-columns: repeat(2, 1fr); }
+      .g3 { grid-template-columns: repeat(3, 1fr); }
+      .g4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 768px) {
+      .nav-menu { display: flex; }
+      .desktop-only { display: inline-flex; }
+      .mobile-only { display: none; }
+      .hero { grid-template-columns: 1.02fr 0.98fr; gap: 36px; }
+      .sub-banner { grid-template-columns: 1.25fr 0.75fr; }
+      .about-why { grid-template-columns: repeat(3, 1fr); }
+      .footer-inner { flex-direction: row; text-align: left; }
+      .highlight-pill {
+        grid-template-columns: repeat(3, 1fr);
+        border-radius: var(--radius-pill);
+      }
+      .highlight-pill .hl-col:not(:last-child) {
+        border-right: 1px solid var(--border);
+        padding-right: 14px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .home-cards { grid-template-columns: repeat(4, 1fr); }
+      .tool-grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP NAVBAR (CHỈ 4 MỤC — TUYỆT ĐỐI KHÔNG CÓ LIÊN HỆ)
+       ======================================================================= -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <!-- Ribbon M Logo -->
+      <div class="brand-logo" onclick="goPage('home')">
+        <svg width="38" height="28" viewBox="0 0 52 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mRibbon" x1="2" y1="4" x2="50" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6d28d9"/>
+              <stop offset="55%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 30C6 15 12 6 17.5 6C22 6 23.5 23 26 23C28.5 23 30 6 34.5 6C40 6 46 15 46 30" stroke="url(#mRibbon)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span><span class="brand-media">MEDIA</span> <span class="brand-toolkit">TOOLKIT</span></span>
+      </div>
+
+      <!-- Center Menu (4 Items Only) -->
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <button class="nav-item active" data-p="home" onclick="goPage('home')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Trang chủ
+        </button>
+        <button class="nav-item" data-p="tools" onclick="goPage('tools')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Công cụ ▾
+        </button>
+        <button class="nav-item" data-p="ai" onclick="goPage('ai')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.4L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.6Z"/></svg>
+          AI Tools ▾
+        </button>
+        <button class="nav-item" data-p="about" onclick="goPage('about')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Giới thiệu
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="nav-right">
+        <button class="icon-circle" onclick="openSearch()" aria-label="Tìm kiếm công cụ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <button class="btn-primary desktop-only" onclick="goPage('tools')">🚀 Bắt đầu →</button>
+        <button class="icon-circle mobile-only" onclick="toggleMenu()" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-down Menu (4 Items Only) -->
+    <div id="mob-menu" class="mobile-drawer hidden">
+      <button class="nav-item active" data-p="home" onclick="goPage('home'); toggleMenu(false)">🏠 Trang chủ</button>
+      <button class="nav-item" data-p="tools" onclick="goPage('tools'); toggleMenu(false)">🔧 Công cụ</button>
+      <button class="nav-item" data-p="ai" onclick="goPage('ai'); toggleMenu(false)">✨ AI Tools</button>
+      <button class="nav-item" data-p="about" onclick="goPage('about'); toggleMenu(false)">ℹ️ Giới thiệu</button>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       4 SPA PAGES
+       ======================================================================= -->
+  <main class="container">
+
+    <!-- PAGE 1: TRANG CHỦ -->
+    <section id="page-home" class="page">
+      <div class="hero">
+        <!-- Left Column -->
+        <div>
+          <div class="hero-badge">★ Media Toolkit • Giải pháp sáng tạo toàn diện</div>
+          <h1 class="hero-title">
+            Sáng tạo<br />
+            <span class="hero-title-accent">không giới hạn</span>
+            <svg class="hero-curve" viewBox="0 0 260 16" fill="none" aria-hidden="true">
+              <path d="M4 12C76 2 186 2 256 10" stroke="#9333ea" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </h1>
+          <p class="hero-desc">
+            Bộ công cụ đa năng giúp bạn chỉnh sửa, chuyển đổi và tối ưu nội dung media dễ dàng.
+          </p>
+          <div class="hero-cta">
+            <button class="btn-primary" onclick="goPage('tools')">🚀 Khám phá công cụ →</button>
+            <button class="btn-outline" onclick="goPage('about')">▶ Tìm hiểu thêm</button>
+          </div>
+        </div>
+
+        <!-- Right Column: 3D Floating Composition -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-stage">
+            <!-- Glowing Elliptical Orbit -->
+            <svg class="orbit-ring" viewBox="0 0 460 280" fill="none">
+              <defs>
+                <linearGradient id="orbG" x1="0" y1="0" x2="460" y2="280" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#c084fc" stop-opacity="0.15"/>
+                  <stop offset="50%" stop-color="#a855f7" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#e879f9" stop-opacity="0.25"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="230" cy="146" rx="205" ry="96" transform="rotate(-12 230 146)" stroke="url(#orbG)" stroke-width="3.5"/>
+            </svg>
+
+            <span class="sparkle" style="left:44%;top:8%;">✦</span>
+            <span class="sparkle" style="right:4%;top:22%;font-size:13px;">✦</span>
+            <span class="sparkle" style="left:16%;bottom:14%;font-size:12px;">✦</span>
+
+            <!-- Floating Photo Card -->
+            <div class="hv-photo">
+              <svg width="100%" height="100%" viewBox="0 0 132 94" fill="none">
+                <rect width="132" height="94" fill="url(#skyG)"/>
+                <defs>
+                  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="94" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#ddd6fe"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="96" cy="24" r="10" fill="#fde68a"/>
+                <path d="M0 72L38 38L72 64L98 44L132 72V94H0Z" fill="#6d28d9" opacity="0.55"/>
+                <path d="M0 80L48 52L94 76L132 60V94H0Z" fill="#312e81" opacity="0.78"/>
+              </svg>
+            </div>
+            <div class="hv-pill" style="left:4%;top:11%;">🖼️ Ảnh</div>
+
+            <!-- Main Tilted Video Player -->
+            <div class="hv-player">
+              <svg class="hv-player-bg" viewBox="0 0 246 154" fill="none" preserveAspectRatio="none">
+                <circle cx="123" cy="68" r="46" fill="#f472b6" opacity="0.32"/>
+                <path d="M0 116L68 74L126 106L182 68L246 112V154H0Z" fill="#1e1b4b" opacity="0.72"/>
+              </svg>
+              <span class="hv-1080">HD 1080p</span>
+              <div class="hv-play">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+              <div class="hv-bar"><div></div></div>
+            </div>
+            <div class="hv-pill" style="right:10%;top:6%;">🎬 Video</div>
+
+            <!-- Waveform Audio Card -->
+            <div class="hv-wave-card">
+              <div class="hv-bars">
+                <span style="height:28%"></span><span style="height:75%"></span><span style="height:50%"></span>
+                <span style="height:98%"></span><span style="height:64%"></span><span style="height:88%"></span>
+                <span style="height:40%"></span><span style="height:78%"></span><span style="height:36%"></span>
+              </div>
+            </div>
+            <div class="hv-pill" style="right:2%;bottom:18%;">🎧 Âm thanh</div>
+
+            <!-- Glowing 3D AI Cube -->
+            <div class="hv-ai-cube">AI</div>
+            <div class="hv-pill" style="left:58%;bottom:2%;">✨ AI Tools</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Main Feature Cards -->
+      <div class="home-cards">
+        <div class="f-card" onclick="openTool('img')">
+          <div class="f-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          </div>
+          <div>
+            <h3>Chỉnh sửa ảnh</h3>
+            <p>Biến ý tưởng thành hiện thực với công cụ chỉnh sửa ảnh mạnh mẽ.</p>
+          </div>
+          <svg class="f-motif" viewBox="0 0 140 36" fill="none"><path d="M0 36L32 14L62 28L96 8L140 36H0Z" fill="#ddd6fe"/></svg>
+          <span class="f-arrow">→</span>
+        </div>
+
+        <div class="f-card" onclick="openTool('video-hub')">
+          <div class="f-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3Z"/></svg>
+          </div>
+          <div>
+            <h3>Công cụ video</h3>
+            <p>Cắt, xoá logo, tải video không watermark nhanh chóng và chuyên nghiệp.</p>
+          </div>
+          <svg class="f-motif" viewBox="0 0 140 36" fill="none"><rect x="8" y="18" width="18" height="14" rx="3" fill="#ddd6fe"/><rect x="32" y="18" width="18" height="14" rx="3" fill="#ddd6fe"/><rect x="56" y="18" width="18" height="14" rx="3" fill="#ddd6fe"/></svg>
+          <span class="f-arrow">→</span>
+        </div>
+
+        <div class="f-card" onclick="openTool('tts')">
+          <div class="f-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+          </div>
+          <div>
+            <h3>Xử lý âm thanh</h3>
+            <p>Chỉnh sửa, tách nhạc và chuyển văn bản thành giọng đọc AI tự nhiên.</p>
+          </div>
+          <svg class="f-motif" viewBox="0 0 140 36" fill="none"><rect x="12" y="20" width="5" height="16" rx="2" fill="#ddd6fe"/><rect x="22" y="12" width="5" height="24" rx="2" fill="#ddd6fe"/><rect x="32" y="16" width="5" height="20" rx="2" fill="#ddd6fe"/><rect x="42" y="8" width="5" height="28" rx="2" fill="#ddd6fe"/><rect x="52" y="18" width="5" height="18" rx="2" fill="#ddd6fe"/></svg>
+          <span class="f-arrow">→</span>
+        </div>
+
+        <div class="f-card" onclick="goPage('ai')">
+          <div class="f-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></svg>
+          </div>
+          <div>
+            <h3>AI sáng tạo</h3>
+            <p>Khám phá sức mạnh AI xoá nền, nâng cấp ảnh 2x và sáng tạo nội dung.</p>
+          </div>
+          <svg class="f-motif" viewBox="0 0 140 36" fill="none"><circle cx="24" cy="24" r="7" fill="#ddd6fe"/><circle cx="48" cy="18" r="4" fill="#ddd6fe"/><circle cx="68" cy="26" r="5" fill="#ddd6fe"/></svg>
+          <span class="f-arrow">→</span>
+        </div>
+      </div>
+
+      <!-- 3-Item Horizontal Highlight Bar -->
+      <div class="highlight-pill">
+        <div class="hl-col">
+          <div class="hl-ico">⚡</div>
+          <div>
+            <h4>Nhanh chóng</h4>
+            <p>Xử lý tức thì, tiết kiệm thời gian</p>
+          </div>
+        </div>
+        <div class="hl-col">
+          <div class="hl-ico">🛡️</div>
+          <div>
+            <h4>Dễ sử dụng</h4>
+            <p>Giao diện thân thiện, đơn giản</p>
+          </div>
+        </div>
+        <div class="hl-col">
+          <div class="hl-ico">👑</div>
+          <div>
+            <h4>Tất cả trong một</h4>
+            <p>Giải pháp media toàn diện</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: BỘ CÔNG CỤ ĐA NĂNG -->
+    <section id="page-tools" class="page hidden">
+      <div class="sub-banner">
+        <div>
+          <h1>Bộ công cụ đa năng</h1>
+          <p>Chỉnh sửa, chuyển đổi, xoá logo video, tách âm thanh và tối ưu media một cách dễ dàng.</p>
+          <div id="tools-filters" class="filter-row"></div>
+        </div>
+        <div class="banner-art" aria-hidden="true">
+          <!-- 3D Purple Toolbox SVG -->
+          <svg width="190" height="148" viewBox="0 0 200 156" fill="none">
+            <defs>
+              <linearGradient id="tbG" x1="20" y1="40" x2="180" y2="145" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#5b21b6"/>
+              </linearGradient>
+            </defs>
+            <!-- Floating cards peeking out -->
+            <rect x="38" y="18" width="52" height="42" rx="10" transform="rotate(-10 38 18)" fill="#bae6fd" stroke="#ffffff" stroke-width="3"/>
+            <rect x="82" y="10" width="58" height="44" rx="10" fill="#312e81" stroke="#ffffff" stroke-width="3"/>
+            <polygon points="107,24 121,32 107,40" fill="#ffffff"/>
+            <circle cx="152" cy="36" r="18" fill="#e879f9" stroke="#ffffff" stroke-width="3"/>
+            <text x="145" y="42" fill="#ffffff" font-size="16" font-weight="900">♪</text>
+            <!-- Toolbox body -->
+            <path d="M68 54V42C68 35 73 30 80 30H120C127 30 132 35 132 42V54" stroke="#6d28d9" stroke-width="8" stroke-linecap="round"/>
+            <rect x="24" y="54" width="152" height="86" rx="20" fill="url(#tbG)"/>
+            <rect x="24" y="54" width="152" height="28" rx="14" fill="#a855f7" opacity="0.45"/>
+            <rect x="84" y="84" width="32" height="18" rx="6" fill="#ffffff"/>
+          </svg>
+        </div>
+      </div>
+      <div id="tools-grid" class="tool-grid-4"></div>
+    </section>
+
+    <!-- PAGE 3: AI TOOLS THÔNG MINH -->
+    <section id="page-ai" class="page hidden">
+      <div class="sub-banner">
+        <div>
+          <h1>AI Tools thông minh</h1>
+          <p>Ứng dụng công nghệ thông minh để xoá nền ảnh, nâng cấp 2x, đọc văn bản AI và tạo tiêu đề viral.</p>
+          <div id="ai-filters" class="filter-row"></div>
+        </div>
+        <div class="banner-art" aria-hidden="true">
+          <!-- Cute White-Purple AI Robot SVG -->
+          <svg width="175" height="150" viewBox="0 0 180 156" fill="none">
+            <circle cx="90" cy="84" r="64" fill="#ede9fe"/>
+            <!-- Antenna -->
+            <line x1="90" y1="16" x2="90" y2="34" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="90" cy="14" r="7" fill="#a855f7"/>
+            <!-- Head -->
+            <rect x="46" y="34" width="88" height="62" rx="26" fill="#ffffff" stroke="#c4b5fd" stroke-width="3"/>
+            <rect x="58" y="48" width="64" height="32" rx="14" fill="#1e1b4b"/>
+            <circle cx="77" cy="64" r="6" fill="#38bdf8"/>
+            <circle cx="103" cy="64" r="6" fill="#38bdf8"/>
+            <!-- Body -->
+            <rect x="54" y="102" width="72" height="44" rx="18" fill="url(#mRibbon)"/>
+            <!-- Glowing AI badge -->
+            <rect x="122" y="92" width="42" height="36" rx="12" fill="#4c1d95" stroke="#ffffff" stroke-width="2.5"/>
+            <text x="132" y="116" fill="#ffffff" font-size="16" font-weight="900">AI</text>
+          </svg>
+        </div>
+      </div>
+      <div id="ai-grid" class="tool-grid-4"></div>
+    </section>
+
+    <!-- PAGE 4: VỀ MEDIA TOOLKIT -->
+    <section id="page-about" class="page hidden">
+      <div class="sub-banner">
+        <div>
+          <h1>Về Media Toolkit</h1>
+          <p>
+            Media Toolkit là nền tảng công cụ trực tuyến đa năng, giúp bạn thỏa sức sáng tạo và làm việc hiệu quả hơn mỗi ngày. Toàn bộ công cụ chạy trên máy của bạn.
+          </p>
+          <button class="btn-primary" onclick="goPage('tools')">🚀 Khám phá công cụ →</button>
+        </div>
+        <div class="banner-art" aria-hidden="true">
+          <div style="width:170px;height:170px;border-radius:50%;background:radial-gradient(circle, rgba(168,85,247,0.28) 0%, rgba(237,233,254,0.6) 60%, transparent 75%);display:flex;align-items:center;justify-content:center;border:1px solid rgba(124,58,237,0.16);">
+            <svg width="112" height="82" viewBox="0 0 52 36" fill="none">
+              <path d="M6 30C6 15 12 6 17.5 6C22 6 23.5 23 26 23C28.5 23 30 6 34.5 6C40 6 46 15 46 30" stroke="url(#mRibbon)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="text-align:center;font-size:22px;font-weight:900;margin-top:8px;">Tại sao chọn Media Toolkit?</h2>
+      <div class="about-why">
+        <div class="why-box">
+          <div class="v-card-ico" style="margin:0 auto;">🧰</div>
+          <h3>Đa dạng</h3>
+          <p>Công cụ</p>
+        </div>
+        <div class="why-box">
+          <div class="v-card-ico" style="margin:0 auto;">🛡️</div>
+          <h3>Miễn phí</h3>
+          <p>100%</p>
+        </div>
+        <div class="why-box">
+          <div class="v-card-ico" style="margin:0 auto;">🔄</div>
+          <h3>Luôn cập nhật</h3>
+          <p>Liên tục</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       MINIMAL FOOTER (NO LIEN HE)
+       ======================================================================= -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand-logo" onclick="goPage('home')">
+        <svg width="34" height="24" viewBox="0 0 52 36" fill="none">
+          <path d="M6 30C6 15 12 6 17.5 6C22 6 23.5 23 26 23C28.5 23 30 6 34.5 6C40 6 46 15 46 30" stroke="#c084fc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span style="color:#ffffff;">MEDIA <span style="color:#c084fc;">TOOLKIT</span></span>
+      </div>
+      <div style="font-size:13.5px;font-weight:600;color:#d8b4fe;">Sáng tạo không giới hạn</div>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       QUICK SEARCH MODAL
+       ======================================================================= -->
+  <div id="search-modal" class="modal-bg hidden" onclick="if(event.target===this) closeSearch()">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <div class="row">
+          <span style="font-size:20px;">🔍</span>
+          <div><h2>Tìm kiếm công cụ nhanh</h2><p>Nhập tên công cụ bạn cần dùng</p></div>
+        </div>
+        <button class="icon-circle" onclick="closeSearch()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <input id="search-inp" class="inp" type="text" placeholder="Ví dụ: xoá nền, xoá logo, mp3, slide, srt..." oninput="renderSearch()" />
+        <div id="search-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       INTERACTIVE TOOL WORKSPACE MODAL
+       ======================================================================= -->
+  <div id="ws-modal" class="modal-bg hidden" onclick="if(event.target===this) closeTool()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="row">
+          <span id="ws-ico" style="font-size:24px;">🎬</span>
+          <div>
+            <h2 id="ws-title">Công cụ</h2>
+            <p id="ws-sub">Xử lý trực tiếp trên trình duyệt</p>
+          </div>
+        </div>
+        <button class="icon-circle" onclick="closeTool()" aria-label="Đóng">✕</button>
+      </div>
+      <div id="ws-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. UTILITIES & TOAST
+    // =========================================================================
+    let toastT = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // bọc chuỗi an toàn khi dán vào terminal (bash/zsh/Termux)
+    function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+
+    function fmtBytes(b) {
+      if (!b) return '0 B';
+      const u = ['B','KB','MB','GB'];
+      const i = Math.floor(Math.log(b) / Math.log(1024));
+      return (b / Math.pow(1024, i)).toFixed(i ? 1 : 0) + ' ' + u[i];
+    }
+
+    function copyTxt(text, msg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast(msg || 'Đã sao chép!');
+      } catch (e) { toast('Không thể sao chép tự động.'); }
+    }
+
+    function dlBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    // =========================================================================
+    // 2. SPA NAVIGATION & CATALOGS
+    // =========================================================================
+    function goPage(p) {
+      ['home','tools','ai','about'].forEach(id => {
+        document.getElementById('page-' + id).classList.toggle('hidden', id !== p);
+      });
+      document.querySelectorAll('[data-p]').forEach(el => {
+        el.classList.toggle('active', el.dataset.p === p);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMenu(force) {
+      const m = document.getElementById('mob-menu');
+      if (typeof force === 'boolean') m.classList.toggle('hidden', !force);
+      else m.classList.toggle('hidden');
+    }
+
+    const TOOLS_LIST = [
+      { id:'img',       cat:'Ảnh',      ico:'🖼️', title:'Chỉnh sửa ảnh',         desc:'Cắt tỷ lệ, bộ lọc màu, nén WebP/JPG/PNG tức thì.' },
+      { id:'video-hub', cat:'Video',    ico:'🎬', title:'Tải Video & Xoá Logo',  desc:'Dán link hoặc tải lên, dò và xoá logo video/ảnh.' },
+      { id:'video-mp3', cat:'Âm thanh', ico:'🎵', title:'Tách âm thanh (WAV)',     desc:'Trích xuất âm thanh sạch từ video & nghe thử ngay.' },
+      { id:'stt',       cat:'Âm thanh', ico:'📝', title:'Video thành văn bản',   desc:'Dán link video, lấy văn bản rồi chuyển thành giọng nói.' },
+      { id:'srt',       cat:'Khác',     ico:'💬', title:'Tạo phụ đề SRT',        desc:'Soạn mốc thời gian trực quan và tải file .SRT chuẩn.' },
+      { id:'slides',    cat:'Khác',     ico:'📊', title:'Tạo Slide đẹp',         desc:'4 bộ Theme đẹp, Auto-Layout và trình chiếu toàn màn hình.' },
+    ];
+
+    const AI_LIST = [
+      { id:'rembg',   cat:'Xử lý ảnh',    ico:'🪄', title:'Xoá nền ảnh',           desc:'Tải ảnh, dán Clipboard hoặc Ctrl+V. Xuất PNG trong suốt.' },
+      { id:'upscale', cat:'Xử lý ảnh',    ico:'✨', title:'Nâng cấp ảnh 2x',       desc:'Phóng to 2x kết hợp làm nét Sharpen chất lượng cao.' },
+      { id:'tts',     cat:'Âm thanh',     ico:'🎙️', title:'Giọng đọc AI',          desc:'Văn bản dài thành MP3, nhiều ngôn ngữ.' },
+      { id:'hooks',   cat:'Tạo nội dung', ico:'🔥', title:'Tạo tiêu đề & Hook AI', desc:'Sinh ngay 5 mẫu tiêu đề & hook viral thu hút người xem.' },
+    ];
+
+    let toolCat = 'Tất cả', aiCat = 'Tất cả';
+
+    function renderFilterBar(id, cats, active, fn) {
+      document.getElementById(id).innerHTML = cats.map(c =>
+        `<button class="pill-filter ${c === active ? 'active' : ''}" onclick="${fn}('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function renderCards(id, list) {
+      document.getElementById(id).innerHTML = list.map(t => `
+        <div class="v-card" onclick="openTool('${t.id}')">
+          <div class="v-card-ico">${t.ico}</div>
+          <h3>${t.title}</h3>
+          <p>${t.desc}</p>
+          <span class="f-arrow">→</span>
+        </div>
+      `).join('');
+    }
+
+    function setToolCat(c) {
+      toolCat = c;
+      renderFilterBar('tools-filters', ['Tất cả','Ảnh','Video','Âm thanh','Khác'], c, 'setToolCat');
+      renderCards('tools-grid', c === 'Tất cả' ? TOOLS_LIST : TOOLS_LIST.filter(x => x.cat === c));
+    }
+
+    function setAiCat(c) {
+      aiCat = c;
+      renderFilterBar('ai-filters', ['Tất cả','Xử lý ảnh','Âm thanh','Tạo nội dung'], c, 'setAiCat');
+      renderCards('ai-grid', c === 'Tất cả' ? AI_LIST : AI_LIST.filter(x => x.cat === c));
+    }
+
+    // Quick Search
+    function openSearch() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      const i = document.getElementById('search-inp');
+      i.value = ''; renderSearch(); setTimeout(() => i.focus(), 50);
+    }
+    function closeSearch() { document.getElementById('search-modal').classList.add('hidden'); }
+    function fold(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/xoá/g, 'xoa'); }
+    function renderSearch() {
+      const q = fold(document.getElementById('search-inp').value.trim());
+      const all = [...TOOLS_LIST, ...AI_LIST];
+      const res = q ? all.filter(t => fold(t.title + ' ' + t.desc + ' ' + t.cat).includes(q)) : all;
+      document.getElementById('search-list').innerHTML = res.length
+        ? res.map(t => `
+            <button class="info-box row" style="width:100%;text-align:left;" onclick="closeSearch(); openTool('${t.id}')">
+              <span style="font-size:20px;">${t.ico}</span>
+              <div><strong>${t.title}</strong><div style="font-size:12px;color:var(--text-muted);">${t.cat}</div></div>
+            </button>
+          `).join('')
+        : '<div class="info-box">Không tìm thấy công cụ phù hợp.</div>';
+    }
+
+    // =========================================================================
+    // 3. MODAL WORKSPACE ROUTER
+    // =========================================================================
+    let curTool = null;
+
+    function openTool(id) {
+      try {
+        if (id === 'video-mp3') id = 'video-hub';
+        curTool = id;
+
+        const ico = document.getElementById('ws-ico');
+        const ttl = document.getElementById('ws-title');
+        const sub = document.getElementById('ws-sub');
+        const body = document.getElementById('ws-body');
+
+        if (id === 'video-hub') {
+          ico.textContent = '🎬';
+          ttl.textContent = 'Tải & Xoá Logo';
+          sub.textContent = 'Dán link hoặc tải lên video/ảnh';
+          body.innerHTML = `
+            <div class="info-box">Chỉ xoá logo trên nội dung của bạn hoặc được phép chỉnh sửa.</div>
+            <input id="vh-url" class="inp" type="url" placeholder="Dán link video hoặc ảnh..." />
+            <div class="g3">
+              <select id="vh-q" class="sel"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select>
+              <button class="btn-primary" onclick="vhGet('mp4')">⬇️ Tải video / ảnh</button>
+              <button class="btn-outline" onclick="vhGet('mp3')">🎵 Tải MP3</button>
+            </div>
+            <label class="dropzone">
+              <strong style="color:var(--primary-dark);font-size:14px;">📤 Hoặc chọn file từ máy</strong>
+              <input type="file" accept="video/*,image/*" class="hidden" onchange="vhUpload(this.files[0])" />
+            </label>
+            <div id="vh-status" class="info-box hidden"></div>
+            <div id="vh-ed" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+              <span class="lbl" style="margin:0;">Kéo khung đỏ phủ lên logo, chỉnh kích thước bằng thanh trượt</span>
+              <div id="vh-stage" class="v-stage" style="width:fit-content;max-width:100%;margin:0 auto;"></div>
+              <div class="g4 info-box">
+                ${[['x','Ngang',0,99,72],['y','Dọc',0,99,6],['w','Rộng',2,70,22],['h','Cao',2,60,14]].map(([k,n,a,b,v]) =>
+                  `<div><label class="lbl">${n}</label><input id="vh-s${k}" type="range" min="${a}" max="${b}" step="0.5" value="${v}" oninput="vhSlide()" style="width:100%;" /></div>`).join('')}
+              </div>
+              <div class="g3">
+                <button class="btn-outline" onclick="vhDetect()">🔍 Tự dò logo</button>
+                <button class="btn-primary" onclick="vhClean()">✨ Xoá logo</button>
+                <button id="vh-mp3" class="btn-success" onclick="vhAudio()">🎵 Tách MP3</button>
+              </div>
+              <div id="vh-result" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          `;
+          vhFile = null;
+
+        } else if (id === 'rembg') {
+          ico.textContent = '🪄';
+          ttl.textContent = 'Xoá Nền Ảnh Thông Minh';
+          sub.textContent = 'Tải ảnh, Dán Clipboard hoặc nhấn Ctrl+V • Click ảnh để xoá thêm vùng nền';
+          body.innerHTML = `
+            <div class="g2">
+              <label class="dropzone" style="padding:14px;">
+                <strong id="bg-fn" style="color:var(--primary-dark);font-size:13px;">📤 Tải ảnh lên (hoặc Ctrl+V)</strong>
+                <input type="file" accept="image/*" class="hidden" onchange="bgLoad(event.target.files[0])" />
+              </label>
+              <button class="btn-outline" style="border-radius:16px;height:100%;" onclick="bgPaste()">📋 Dán ảnh (Clipboard)</button>
+            </div>
+            <div id="bg-work" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="g2 info-box">
+                <div>
+                  <label class="lbl">Độ nhạy màu (Tolerance): <span id="bg-tv">38</span></label>
+                  <input id="bg-tol" type="range" min="5" max="100" value="38" oninput="document.getElementById('bg-tv').textContent=this.value; bgRun()" style="width:100%;accent-color:var(--primary);" />
+                </div>
+                <div>
+                  <label class="lbl">Làm mịn viền (Feather): <span id="bg-fv">1</span></label>
+                  <input id="bg-fea" type="range" min="0" max="3" value="1" oninput="document.getElementById('bg-fv').textContent=this.value; bgRun()" style="width:100%;accent-color:var(--primary);" />
+                </div>
+              </div>
+              <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+                <span style="font-size:12px;color:var(--text-muted);">💡 <strong>Click trực tiếp lên ảnh</strong> để xoá thêm vùng nền còn sót.</span>
+                <div class="row">
+                  <button id="bg-ba" class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="bgToggle()">👁️ Trước / Sau</button>
+                  <button class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="bgResetSeeds()">↺ Đặt lại</button>
+                </div>
+              </div>
+              <div class="checker">
+                <canvas id="bg-c" onclick="bgClick(event)" style="max-height:280px;max-width:100%;cursor:crosshair;border-radius:8px;"></canvas>
+              </div>
+              <button class="btn-primary" onclick="bgDl()">⬇️ Tải PNG trong suốt</button>
+            </div>
+          `;
+          bgImg = null; bgSeeds = []; bgOrig = false;
+
+        } else if (id === 'img') {
+          ico.textContent = '🖼️';
+          ttl.textContent = 'Chỉnh sửa & Nén Ảnh Online';
+          sub.textContent = 'Cắt tỷ lệ, bộ lọc màu, nén WebP/JPG/PNG và so sánh dung lượng';
+          body.innerHTML = `
+            <label class="dropzone" style="padding:15px;">
+              <strong id="im-fn" style="color:var(--primary-dark);font-size:14px;">📤 Chọn ảnh (hoặc nhấn Ctrl+V để dán)</strong>
+              <input type="file" accept="image/*" class="hidden" onchange="imLoad(event.target.files[0])" />
+            </label>
+            <div id="im-work" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="g4">
+                <div><label class="lbl">Tỷ lệ cắt</label><select id="im-r" class="sel" onchange="imRender()"><option value="orig">Gốc</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></div>
+                <div><label class="lbl">Bộ lọc màu</label><select id="im-f" class="sel" onchange="imRender()"><option value="none">Gốc</option><option value="brightness(1.16) saturate(1.25)">Sáng rực</option><option value="grayscale(1)">Đen trắng</option><option value="sepia(0.85)">Cổ điển</option></select></div>
+                <div><label class="lbl">Định dạng</label><select id="im-fmt" class="sel" onchange="imRender()"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></div>
+                <div><label class="lbl">Chất lượng: <span id="im-qv">85</span>%</label><input id="im-q" type="range" min="10" max="100" value="85" oninput="document.getElementById('im-qv').textContent=this.value; imRender()" style="width:100%;accent-color:var(--primary);" /></div>
+              </div>
+              <div id="im-st" class="info-box"></div>
+              <div class="checker"><canvas id="im-c" style="max-height:260px;max-width:100%;border-radius:8px;"></canvas></div>
+              <button class="btn-primary" onclick="imDl()">⬇️ Tải ảnh đã xử lý</button>
+            </div>
+          `;
+          imImg = null; imOrigSz = 0; imBlob = null;
+
+        } else if (id === 'upscale') {
+          ico.textContent = '✨';
+          ttl.textContent = 'Nâng cấp Ảnh 2x (Upscale & Sharpen)';
+          sub.textContent = 'Phóng to độ phân giải 2x kèm bộ lọc tích chập làm nét trên Canvas';
+          body.innerHTML = `
+            <label class="dropzone" style="padding:15px;">
+              <strong id="up-fn" style="color:var(--primary-dark);font-size:14px;">📤 Chọn ảnh cần nâng cấp 2x (hoặc Ctrl+V)</strong>
+              <input type="file" accept="image/*" class="hidden" onchange="upLoad(event.target.files[0])" />
+            </label>
+            <div id="up-work" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+              <div id="up-st" class="ok-box"></div>
+              <div class="checker"><canvas id="up-c" style="max-height:280px;max-width:100%;border-radius:8px;"></canvas></div>
+              <button class="btn-primary" onclick="upDl()">⬇️ Tải PNG chất lượng cao 2x</button>
+            </div>
+          `;
+
+        } else if (id === 'tts') {
+          ico.textContent = '🎙️';
+          ttl.textContent = 'Chuyển văn bản thành giọng nói';
+          sub.textContent = 'Không giới hạn số từ • xuất file MP3';
+          body.innerHTML = `
+            <textarea id="tts-txt" class="txt" rows="8" placeholder="Dán văn bản dài bao nhiêu cũng được..." oninput="ttsCount()"></textarea>
+            <span id="tts-n" class="badge">0 từ</span>
+            <div class="g2">
+              <div><label class="lbl">Ngôn ngữ</label><select id="tts-l" class="sel" onchange="ttsFill()"></select></div>
+              <div><label class="lbl">Giọng</label><select id="tts-v" class="sel"></select></div>
+            </div>
+            <div class="g2">
+              <div><label class="lbl">Tốc độ: <span id="tts-rv">0</span>%</label><input id="tts-r" type="range" min="-50" max="100" value="0" style="width:100%;" oninput="document.getElementById('tts-rv').textContent=this.value" /></div>
+              <div><label class="lbl">Cao độ: <span id="tts-pv">0</span>Hz</label><input id="tts-p" type="range" min="-50" max="50" value="0" style="width:100%;" oninput="document.getElementById('tts-pv').textContent=this.value" /></div>
+            </div>
+            <div class="g2">
+              <button class="btn-outline" onclick="ttsMake(true)">▶ Nghe thử đoạn đầu</button>
+              <button class="btn-primary" onclick="ttsMake(false)">🎧 Tạo MP3</button>
+            </div>
+            <div id="tts-out" style="display:flex;flex-direction:column;gap:10px;"></div>
+          `;
+          ttsInit();
+
+        } else if (id === 'stt') {
+          ico.textContent = '📝';
+          ttl.textContent = 'Video thành văn bản / giọng nói';
+          sub.textContent = 'Dán link hoặc chọn file';
+          body.innerHTML = `
+            <input id="st-url" class="inp" type="url" placeholder="Dán link video..." />
+            <select id="st-lang" class="sel">
+              <option value="">Tự nhận ngôn ngữ</option><option value="vi">Tiếng Việt</option><option value="en">English</option>
+              <option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">中文</option>
+            </select>
+            <button class="btn-primary" onclick="stRun()">📝 Lấy văn bản từ link</button>
+            <label class="dropzone"><strong style="font-size:14px;">📤 Hoặc chọn file video/âm thanh</strong>
+              <input type="file" accept="video/*,audio/*" class="hidden" onchange="stRun(this.files[0])" /></label>
+            <div id="st-status" class="info-box hidden"></div>
+            <textarea id="st-text" class="txt hidden" rows="10"></textarea>
+            <div id="st-actions" class="g2 hidden">
+              <button class="btn-outline" onclick="dlBlob(new Blob([document.getElementById('st-text').value],{type:'text/plain;charset=utf-8'}),'van-ban.txt')">⬇️ Tải .txt</button>
+              <button class="btn-primary" onclick="stToVoice()">🎙️ Chuyển thành giọng nói</button>
+            </div>
+          `;
+
+        } else if (id === 'srt') {
+          ico.textContent = '💬';
+          ttl.textContent = 'Tạo Phụ đề .SRT Chuẩn';
+          sub.textContent = 'Soạn câu thoại kèm thời gian, xem trước và tải file .srt thật';
+          body.innerHTML = `
+            <div id="srt-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div class="g2">
+              <button class="btn-outline" onclick="srtAdd()">+ Thêm dòng phụ đề</button>
+              <button class="btn-primary" onclick="srtDl()">⬇️ Tải file .SRT</button>
+            </div>
+            <div class="code-box">
+              <div class="code-top">
+                <span>Xem trước nội dung .SRT</span>
+                <button class="btn-xs" onclick="copyTxt(document.getElementById('srt-pre').textContent,'Đã copy nội dung SRT!')">Copy</button>
+              </div>
+              <pre id="srt-pre" style="white-space:pre-wrap;margin:0;"></pre>
+            </div>
+          `;
+          srtRender();
+
+        } else if (id === 'slides') {
+          ico.textContent = '📊';
+          ttl.textContent = 'Tạo Slide Đẹp Từ Văn Bản';
+          sub.textContent = '4 Theme • Auto-Layout (# Chương, > Trích dẫn, | Chia 2 cột) • Trình chiếu toàn màn hình';
+          body.innerHTML = `
+            <div class="g2">
+              <div><label class="lbl">Tiêu đề bài thuyết trình</label><input id="sl-t" class="inp" value="Media Toolkit Pitch" oninput="slParse()" /></div>
+              <div>
+                <label class="lbl">Chọn Theme (4 phong cách)</label>
+                <select id="sl-th" class="sel" onchange="slParse()">
+                  <option value="purple">Purple Studio</option>
+                  <option value="dark">Dark Tech</option>
+                  <option value="minimal">Minimalist</option>
+                  <option value="ocean">Ocean</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="lbl">Nội dung (cách nhau 1 dòng trống cho mỗi slide)</label>
+              <textarea id="sl-raw" class="txt" rows="5" oninput="slParse()"># Sáng tạo không giới hạn
+
+Tính năng nổi bật
+Tải Video & Xoá Logo | Xoá nền ảnh thông minh
+Giọng đọc AI TTS | Phụ đề SRT & Slide đẹp
+
+> Mọi công cụ media bạn cần, gói gọn trong một trình duyệt.</textarea>
+            </div>
+            <div id="sl-view" class="slide-box" onclick="slNav(1)" title="Bấm để sang slide sau"></div>
+            <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+              <div class="row">
+                <button class="btn-outline" style="padding:7px 14px;" onclick="slNav(-1)">← Trước</button>
+                <span id="sl-idx" style="font-size:13px;font-weight:800;">1 / 1</span>
+                <button class="btn-outline" style="padding:7px 14px;" onclick="slNav(1)">Sau →</button>
+              </div>
+              <button class="btn-primary" style="padding:8px 16px;" onclick="slFull()">⛶ Trình chiếu toàn màn hình</button>
+            </div>
+          `;
+          slParse();
+
+        } else if (id === 'hooks') {
+          ico.textContent = '🔥';
+          ttl.textContent = 'Tạo Tiêu đề & Hook AI';
+          sub.textContent = 'Sinh ngay 5 tiêu đề/hook viral copy 1 chạm';
+          body.innerHTML = `
+            <div class="g2">
+              <div><label class="lbl">Chủ đề nội dung</label><input id="hk-t" class="inp" value="Xoá logo video và tách nền ảnh miễn phí" /></div>
+              <div>
+                <label class="lbl">Phong cách</label>
+                <select id="hk-s" class="sel">
+                  <option value="Gây tò mò">Gây tò mò (TikTok / Reels)</option>
+                  <option value="Chuyên gia">Chuyên gia (YouTube)</option>
+                  <option value="Cảnh báo sai lầm">Cảnh báo sai lầm</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="hkGen()">✨ Sinh 5 Tiêu đề & Hook Viral</button>
+            <div id="hk-out" style="display:flex;flex-direction:column;gap:8px;"></div>
+          `;
+          hkGen();
+        }
+
+        document.getElementById('ws-modal').classList.remove('hidden');
+      } catch (e) { toast('Lỗi mở công cụ: ' + e.message); }
+    }
+
+    function closeTool() {
+      curTool = null;
+      document.getElementById('ws-body').innerHTML = ''; // dừng video/audio đang phát
+      document.getElementById('ws-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // TOOL 1: TẢI & XOÁ LOGO, TTS, VIDEO -> CHỮ (dùng backend Python)
+    // =========================================================================
+    async function api(url, body) {
+      const form = body instanceof FormData;
+      let r;
+      try {
+        r = await fetch(url, { method: body ? 'POST' : 'GET', body: body && (form ? body : JSON.stringify(body)),
+          headers: form ? { 'X-Toolkit': '1' } : { 'X-Toolkit': '1', 'Content-Type': 'application/json' } });
+      } catch (_) { throw new Error('Chưa chạy server. Gõ "python app.py" rồi mở http://127.0.0.1:5000'); }
+      const d = await r.json().catch(() => null);
+      if (!r.ok || d === null) throw new Error((d && d.error) || 'Server lỗi ' + r.status);
+      return d;
+    }
+    function status(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.toggle('hidden', !msg); }
+    }
+    async function waitJob(id, onProgress) {
+      for (;;) {
+        const j = (await api('/api/jobs')).find(x => x.id === id);
+        if (!j) throw new Error('Mất tác vụ (server vừa khởi động lại?)');
+        if (j.status === 'error') throw new Error(j.message || 'Xử lý thất bại');
+        if (j.status === 'done') return j;
+        if (onProgress) onProgress(j);
+        await new Promise(res => setTimeout(res, 1000));
+      }
+    }
+    const fileUrl = f => '/files/' + encodeURIComponent(f);
+    const dlLink = f => `<a href="${fileUrl(f)}?dl=1" class="btn-primary" style="word-break:break-all;">⬇️ ${esc(f)}</a>`;
+    const isImg = f => /\.(jpe?g|png|webp)$/i.test(f);
+    const isAud = f => /\.(mp3|wav|m4a|ogg|opus|flac)$/i.test(f);
+    const player = f => isImg(f) ? `<img src="${fileUrl(f)}" style="max-width:100%;border-radius:12px;">`
+      : isAud(f) ? `<audio controls src="${fileUrl(f)}" style="width:100%;"></audio>`
+      : `<video controls playsinline src="${fileUrl(f)}" style="width:100%;max-height:260px;background:#000;border-radius:12px;"></video>`;
+    async function uploadFile(f) { const fd = new FormData(); fd.append('file', f); return (await api('/api/upload', fd)).file; }
+
+    let vhFile = null, vhB = { x: 72, y: 6, w: 22, h: 14 };
+
+    async function vhGet(mode) {
+      const url = document.getElementById('vh-url').value.trim();
+      if (!url) return toast('Vui lòng dán link.');
+      try {
+        status('vh-status', '⏳ Đang tải...');
+        const { ids } = await api('/api/download', { urls: url, mode, quality: document.getElementById('vh-q').value });
+        const files = [];
+        for (const id of ids) files.push(...(await waitJob(id, j => status('vh-status', `⏳ Đang tải... ${j.progress}%`))).files);
+        status('vh-status', '✅ Tải xong');
+        vhOpen(files[files.length - 1]);
+      } catch (e) { status('vh-status', '⚠️ ' + e.message); }
+    }
+    async function vhUpload(f) {
+      if (!f) return;
+      try { status('vh-status', '⏳ Đang nạp file...'); const name = await uploadFile(f); status('vh-status', ''); vhOpen(name); }
+      catch (e) { status('vh-status', '⚠️ ' + e.message); }
+    }
+    function vhOpen(name) {
+      const ed = document.getElementById('vh-ed');
+      if (!ed || !name) return;
+      ed.classList.remove('hidden');
+      const res = document.getElementById('vh-result'), stage = document.getElementById('vh-stage');
+      if (isAud(name)) { vhFile = null; stage.innerHTML = ''; res.innerHTML = player(name) + dlLink(name); return; }
+      vhFile = name;
+      res.innerHTML = dlLink(name);
+      const style = 'display:block;max-width:100%;max-height:320px;';
+      stage.innerHTML = (isImg(name) ? `<img id="vh-media" src="${fileUrl(name)}" style="${style}">`
+        : `<video id="vh-media" src="${fileUrl(name)}#t=0.5" controls playsinline preload="metadata" style="${style}"></video>`)
+        + '<div id="vh-box" class="logo-rect"><span>LOGO</span></div>';
+      document.getElementById('vh-mp3').classList.toggle('hidden', isImg(name));
+      vhSlide(); vhDrag();
+      if (!isImg(name)) vhDetect();
+    }
+    async function vhDetect() {
+      if (!vhFile) return;
+      if (isImg(vhFile)) return toast('Ảnh đơn không tự dò được, hãy kéo khung.');
+      try {
+        status('vh-status', '🔍 Đang dò logo...');
+        const { box } = await api('/api/detect', { file: vhFile });
+        if (box) { for (const k of 'xywh') document.getElementById('vh-s' + k).value = box[k]; vhSlide(); }
+        status('vh-status', box ? '✅ Đã đặt khung vào vùng nghi là logo. Kiểm tra lại rồi bấm Xoá logo.' : 'Không dò thấy logo, hãy kéo khung bằng tay.');
+      } catch (e) { status('vh-status', '⚠️ ' + e.message); }
+    }
+    function vhSlide() {
+      for (const k of 'xywh') vhB[k] = +document.getElementById('vh-s' + k).value;
+      vhB.x = Math.min(vhB.x, 100 - vhB.w); vhB.y = Math.min(vhB.y, 100 - vhB.h);
+      const box = document.getElementById('vh-box');
+      if (box) Object.assign(box.style, { left: vhB.x + '%', top: vhB.y + '%', width: vhB.w + '%', height: vhB.h + '%' });
+    }
+    function vhDrag() {
+      const box = document.getElementById('vh-box'), st = document.getElementById('vh-stage');
+      box.style.touchAction = 'none';
+      box.onpointerdown = e => {
+        e.preventDefault(); box.setPointerCapture(e.pointerId);
+        const sx = e.clientX, sy = e.clientY, ox = vhB.x, oy = vhB.y;
+        box.onpointermove = m => {
+          const r = st.getBoundingClientRect();
+          document.getElementById('vh-sx').value = ox + (m.clientX - sx) * 100 / r.width;
+          document.getElementById('vh-sy').value = oy + (m.clientY - sy) * 100 / r.height;
+          vhSlide();
+        };
+        box.onpointerup = box.onpointercancel = () => { box.onpointermove = null; };
+      };
+    }
+    async function vhRun(url, body, label) {
+      const res = document.getElementById('vh-result');
+      try {
+        status('vh-status', label);
+        const job = await api(url, body);
+        const done = await waitJob(job.id);
+        status('vh-status', '✅ Xong');
+        if (res.isConnected) res.innerHTML = done.files.map(f => player(f) + dlLink(f)).join('');
+      } catch (e) { status('vh-status', '⚠️ ' + e.message); }
+    }
+    function vhClean() { if (vhFile) vhRun('/api/delogo', { file: vhFile, box: vhB }, '⏳ Đang xoá logo, video dài sẽ mất vài phút...'); }
+    function vhAudio() { if (vhFile) vhRun('/api/audio', { file: vhFile }, '⏳ Đang tách âm thanh...'); }
+
+    let voices = [];
+    async function ttsInit() {
+      ttsCount();
+      try {
+        if (!voices.length) voices = await api('/api/voices');
+        const l = document.getElementById('tts-l');
+        l.innerHTML = [...new Set(voices.map(v => v.locale))].sort().map(x => `<option>${esc(x)}</option>`).join('');
+        l.value = 'vi-VN'; ttsFill();
+      } catch (e) { toast(e.message); }
+    }
+    function ttsFill() {
+      const l = document.getElementById('tts-l').value;
+      document.getElementById('tts-v').innerHTML = voices.filter(v => v.locale === l).map(v =>
+        `<option value="${esc(v.id)}">${esc(v.id.split('-').pop().replace('Neural', ''))} (${v.gender === 'Male' ? 'nam' : 'nữ'})</option>`).join('');
+    }
+    function ttsCount() {
+      const n = document.getElementById('tts-txt').value.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById('tts-n').textContent = n.toLocaleString('vi-VN') + ' từ';
+    }
+    async function ttsMake(preview) {
+      const out = document.getElementById('tts-out');
+      const text = document.getElementById('tts-txt').value.trim();
+      if (!text) return toast('Văn bản đang trống.');
+      try {
+        out.innerHTML = '<div class="info-box">⏳ Đang tạo giọng nói...</div>';
+        const job = await api('/api/tts', { text, preview, voice: document.getElementById('tts-v').value,
+          rate: +document.getElementById('tts-r').value, pitch: +document.getElementById('tts-p').value });
+        const done = await waitJob(job.id, j => { out.firstElementChild.textContent = `⏳ Đang tạo giọng nói... ${j.progress}%`; });
+        out.innerHTML = done.files.map(f => player(f) + dlLink(f)).join('');
+      } catch (e) { out.innerHTML = `<div class="info-box">⚠️ ${esc(e.message)}</div>`; }
+    }
+
+    async function stRun(file) {
+      const url = document.getElementById('st-url').value.trim();
+      if (!file && !url) return toast('Vui lòng dán link.');
+      try {
+        status('st-status', '⏳ Đang lấy văn bản...');
+        const lang = document.getElementById('st-lang').value;
+        const job = await api('/api/transcribe', file ? { file: await uploadFile(file), lang } : { url, lang });
+        const done = await waitJob(job.id, j => status('st-status', `⏳ Đang nhận dạng... ${j.progress}%`));
+        const box = document.getElementById('st-text');
+        if (!box) return;
+        box.value = done.text || '';
+        box.classList.remove('hidden'); document.getElementById('st-actions').classList.remove('hidden');
+        status('st-status', done.text ? '✅ Xong, bạn sửa lại nếu cần' : 'Không nghe được lời nói nào.');
+      } catch (e) { status('st-status', '⚠️ ' + e.message); }
+    }
+    function stToVoice() {
+      const text = document.getElementById('st-text').value;
+      openTool('tts');
+      document.getElementById('tts-txt').value = text; ttsCount();
+    }
+
+    // =========================================================================
+    // TOOL 2: BACKGROUND REMOVER (FLOOD-FILL + CLICK + CTRL+V)
+    // =========================================================================
+    let bgImg = null, bgSeeds = [], bgOrig = false;
+
+    function bgLoad(f) {
+      if (!f) return;
+      document.getElementById('bg-fn').textContent = '✅ ' + (f.name || 'Ảnh từ Clipboard');
+      const r = new FileReader();
+      r.onload = e => {
+        const im = new Image();
+        im.onload = () => {
+          bgImg = im; bgOrig = false;
+          bgSeeds = [{x:0,y:0},{x:im.width-1,y:0},{x:0,y:im.height-1},{x:im.width-1,y:im.height-1}];
+          document.getElementById('bg-work').classList.remove('hidden');
+          bgRun(); toast('Đã tự động xoá nền từ 4 góc!');
+        };
+        im.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function bgPaste() {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const it of items) {
+          const t = it.types.find(x => x.startsWith('image/'));
+          if (t) { bgLoad(await it.getType(t)); return; }
+        }
+        toast('Không có ảnh trong Clipboard.');
+      } catch (e) { toast('Hãy nhấn tổ hợp Ctrl+V để dán ảnh trực tiếp!'); }
+    }
+
+    function bgResetSeeds() {
+      if (!bgImg) return;
+      bgSeeds = [{x:0,y:0},{x:bgImg.width-1,y:0},{x:0,y:bgImg.height-1},{x:bgImg.width-1,y:bgImg.height-1}];
+      bgOrig = false; document.getElementById('bg-ba').textContent = '👁️ Trước / Sau';
+      bgRun(); toast('Đã đặt lại vùng xoá nền.');
+    }
+
+    function bgToggle() {
+      if (!bgImg) return;
+      bgOrig = !bgOrig;
+      document.getElementById('bg-ba').textContent = bgOrig ? '✨ Xem ảnh đã xoá nền' : '👁️ Trước / Sau';
+      bgRun();
+    }
+
+    function bgClick(e) {
+      if (!bgImg || bgOrig) return;
+      const c = document.getElementById('bg-c'), r = c.getBoundingClientRect();
+      bgSeeds.push({
+        x: Math.floor(((e.clientX - r.left) / r.width) * bgImg.width),
+        y: Math.floor(((e.clientY - r.top) / r.height) * bgImg.height)
+      });
+      bgRun(); toast('Đã xoá thêm vùng nền vừa chọn!');
+    }
+
+    function bgRun() {
+      if (!bgImg) return;
+      const c = document.getElementById('bg-c');
+      let w = bgImg.width, h = bgImg.height;
+      if (w > 1000 || h > 1000) { const k = Math.min(1000 / w, 1000 / h); w = Math.round(w * k); h = Math.round(h * k); }
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bgImg, 0, 0, w, h);
+      if (bgOrig) return;
+
+      const id = ctx.getImageData(0, 0, w, h), d = id.data;
+      const tol = +document.getElementById('bg-tol').value;
+      const fea = +document.getElementById('bg-fea').value * 10;
+      const sxK = w / bgImg.width, syK = h / bgImg.height;
+
+      for (const s of bgSeeds) {
+        const sx = Math.max(0, Math.min(w - 1, Math.round(s.x * sxK)));
+        const sy = Math.max(0, Math.min(h - 1, Math.round(s.y * syK)));
+        const si = (sy * w + sx) * 4, sr = d[si], sg = d[si+1], sb = d[si+2];
+        if (d[si+3] === 0) continue; // điểm này đã được xoá
+        const vis = new Uint8Array(w * h);
+        const st = [sy * w + sx];
+        while (st.length) {
+          const p = st.pop();
+          if (vis[p]) continue;
+          vis[p] = 1;
+          const i = p * 4;
+          const dist = Math.sqrt((d[i]-sr)**2 + (d[i+1]-sg)**2 + (d[i+2]-sb)**2);
+          if (dist <= tol) {
+            d[i+3] = 0;
+            const px = p % w, py = (p - px) / w;
+            if (px > 0 && !vis[p-1]) st.push(p-1);
+            if (px < w-1 && !vis[p+1]) st.push(p+1);
+            if (py > 0 && !vis[p-w]) st.push(p-w);
+            if (py < h-1 && !vis[p+w]) st.push(p+w);
+          } else if (fea > 0 && dist <= tol + fea) {
+            d[i+3] = Math.min(d[i+3], Math.round(((dist - tol) / fea) * 255));
+          }
+        }
+      }
+      ctx.putImageData(id, 0, 0);
+    }
+
+    function bgDl() {
+      const c = document.getElementById('bg-c');
+      if (!c || !bgImg) return;
+      const w = bgOrig; if (w) { bgOrig = false; bgRun(); }
+      c.toBlob(b => { if (b) { dlBlob(b, 'mediatoolkit-no-bg.png'); toast('Đã tải ảnh PNG trong suốt!'); } if (w) { bgOrig = true; bgRun(); } }, 'image/png');
+    }
+
+    document.addEventListener('paste', e => {
+      if (!['rembg','img','upscale'].includes(curTool)) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type.startsWith('image/')) {
+          const f = it.getAsFile();
+          if (f) {
+            e.preventDefault();
+            if (curTool === 'rembg') bgLoad(f);
+            else if (curTool === 'img') imLoad(f);
+            else if (curTool === 'upscale') upLoad(f);
+            return;
+          }
+        }
+      }
+    });
+
+    // =========================================================================
+    // TOOL 3: IMAGE EDITOR & COMPRESSOR
+    // =========================================================================
+    let imImg = null, imOrigSz = 0, imBlob = null;
+    function imLoad(f) {
+      if (!f) return;
+      imOrigSz = f.size || 0;
+      document.getElementById('im-fn').textContent = '✅ ' + (f.name || 'Ảnh dán');
+      const r = new FileReader();
+      r.onload = e => {
+        const im = new Image();
+        im.onload = () => { imImg = im; document.getElementById('im-work').classList.remove('hidden'); imRender(); };
+        im.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+    function imRender() {
+      if (!imImg) return;
+      const ratio = document.getElementById('im-r').value;
+      const filt = document.getElementById('im-f').value;
+      const fmt = document.getElementById('im-fmt').value;
+      const q = +document.getElementById('im-q').value / 100;
+      let sx = 0, sy = 0, sw = imImg.width, sh = imImg.height;
+      if (ratio !== 'orig') {
+        const [rw, rh] = ratio.split(':').map(Number);
+        const t = rw / rh, cur = sw / sh;
+        if (cur > t) { sw = Math.round(sh * t); sx = Math.round((imImg.width - sw) / 2); }
+        else { sh = Math.round(sw / t); sy = Math.round((imImg.height - sh) / 2); }
+      }
+      const c = document.getElementById('im-c'); c.width = sw; c.height = sh;
+      const ctx = c.getContext('2d');
+      if (fmt === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, sw, sh); }
+      ctx.filter = filt;
+      ctx.drawImage(imImg, sx, sy, sw, sh, 0, 0, sw, sh);
+      c.toBlob(b => {
+        imBlob = b;
+        document.getElementById('im-st').innerHTML = `Kích thước: <strong>${sw}×${sh}px</strong> • Gốc: <strong>${fmtBytes(imOrigSz)}</strong> → Mới: <strong style="color:var(--primary);">${fmtBytes(b ? b.size : 0)}</strong>`;
+      }, fmt, q);
+    }
+    function imDl() {
+      if (!imBlob) return toast('Chưa có ảnh.');
+      const ext = document.getElementById('im-fmt').value.split('/')[1].replace('jpeg', 'jpg');
+      dlBlob(imBlob, 'mediatoolkit-edited.' + ext);
+      toast('Đã tải ảnh!');
+    }
+
+    // =========================================================================
+    // TOOL 4: IMAGE UPSCALER 2X + SHARPEN
+    // =========================================================================
+    function upLoad(f) {
+      if (!f) return;
+      document.getElementById('up-fn').textContent = '✅ ' + (f.name || 'Ảnh dán');
+      const r = new FileReader();
+      r.onload = e => {
+        const im = new Image();
+        im.onload = () => {
+          const k2 = Math.min(2, 2400 / Math.max(im.width, im.height));
+          const w = Math.round(im.width * k2), h = Math.round(im.height * k2);
+          const c = document.getElementById('up-c'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(im, 0, 0, w, h);
+          const src = ctx.getImageData(0, 0, w, h), out = ctx.createImageData(w, h);
+          const sd = src.data, od = out.data, k = [0, -0.5, 0, -0.5, 3, -0.5, 0, -0.5, 0];
+          od.set(sd); // giữ nguyên pixel ở mép
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const i = (y * w + x) * 4;
+              for (let ch = 0; ch < 3; ch++) {
+                let s = 0;
+                for (let ky = -1; ky <= 1; ky++)
+                  for (let kx = -1; kx <= 1; kx++)
+                    s += sd[((y + ky) * w + (x + kx)) * 4 + ch] * k[(ky + 1) * 3 + (kx + 1)];
+                od[i + ch] = Math.max(0, Math.min(255, s));
+              }
+              od[i + 3] = sd[i + 3];
+            }
+          }
+          ctx.putImageData(out, 0, 0);
+          document.getElementById('up-st').textContent = `✅ Đã nâng cấp: ${im.width}×${im.height}px → ${w}×${h}px (${k2.toFixed(2)}x + Sharpen)`;
+          document.getElementById('up-work').classList.remove('hidden');
+          toast('Nâng cấp ảnh 2x xong!');
+        };
+        im.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+    function upDl() {
+      document.getElementById('up-c').toBlob(b => { if (b) { dlBlob(b, 'mediatoolkit-2x.png'); toast('Đã tải ảnh 2x PNG!'); } }, 'image/png');
+    }
+
+    // =========================================================================
+    // TOOL 6: SRT SUBTITLE BUILDER
+    // =========================================================================
+    let srtRows = [
+      { s:'00:00:00,000', e:'00:00:03,000', t:'Chào mừng bạn đến với Media Toolkit!' },
+      { s:'00:00:03,500', e:'00:00:07,000', t:'Sáng tạo không giới hạn ngay trên trình duyệt.' }
+    ];
+    function srtRender() {
+      document.getElementById('srt-list').innerHTML = srtRows.map((r, i) => `
+        <div class="info-box" style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;">
+          <input class="inp" value="${esc(r.s)}" oninput="srtRows[${i}].s=this.value; srtPre()" />
+          <input class="inp" value="${esc(r.e)}" oninput="srtRows[${i}].e=this.value; srtPre()" />
+          <button class="icon-circle" onclick="srtRows.splice(${i},1); srtRender()">✕</button>
+          <input class="inp" style="grid-column:1 / -1;" value="${esc(r.t)}" oninput="srtRows[${i}].t=this.value; srtPre()" />
+        </div>
+      `).join('');
+      srtPre();
+    }
+    const srtMs = t => { const m = /^(\d{2}):([0-5]\d):([0-5]\d),(\d{3})$/.exec(t.trim()); return m ? ((+m[1]*60 + +m[2])*60 + +m[3])*1000 + +m[4] : NaN; };
+    const srtTime = ms => { const p = (n, l = 2) => String(n).padStart(l, '0'); return `${p(Math.floor(ms/3600000))}:${p(Math.floor(ms/60000)%60)}:${p(Math.floor(ms/1000)%60)},${p(ms%1000,3)}`; };
+    function srtAdd() {
+      const last = srtRows.length ? srtMs(srtRows[srtRows.length-1].e) || 0 : 0;
+      srtRows.push({ s:srtTime(last + 500), e:srtTime(last + 4000), t:'Nội dung phụ đề tiếp theo...' }); srtRender();
+    }
+    function srtPre() { document.getElementById('srt-pre').textContent = srtRows.map((r, i) => `${i+1}\n${r.s} --> ${r.e}\n${r.t}`).join('\n\n'); }
+    function srtDl() {
+      const bad = srtRows.findIndex(r => !(srtMs(r.e) > srtMs(r.s)));
+      if (bad >= 0) return toast(`Dòng ${bad+1}: thời gian sai (mẫu 00:00:01,000, kết thúc sau bắt đầu).`);
+      dlBlob(new Blob([document.getElementById('srt-pre').textContent], { type:'text/plain;charset=utf-8' }), 'subtitles.srt'); toast('Đã tải file .SRT!'); }
+
+    // =========================================================================
+    // TOOL 7: SLIDE GENERATOR (4 THEMES)
+    // =========================================================================
+    const SL_TH = {
+      purple:  { bg:'linear-gradient(135deg,#2e1065,#6d28d9)', fg:'#faf5ff', acc:'#e879f9' },
+      dark:    { bg:'#0f172a', fg:'#f8fafc', acc:'#38bdf8' },
+      minimal: { bg:'#fafaf9', fg:'#1c1917', acc:'#ea580c' },
+      ocean:   { bg:'#082f49', fg:'#f0f9ff', acc:'#2dd4bf' }
+    };
+    let slDeck = [], slI = 0;
+    function slParse() {
+      const title = document.getElementById('sl-t').value || 'Presentation';
+      const raw = document.getElementById('sl-raw').value || '';
+      slDeck = [{ type:'cover', title }];
+      raw.trim().split(/\n\s*\n/).forEach(b => {
+        const ls = b.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!ls.length) return;
+        if (ls[0].startsWith('# ')) {
+          slDeck.push({ type:'sec', title:ls[0].slice(2) });
+          if (ls.length > 1) slDeck.push({ type:'list', title:ls[0].slice(2), items:ls.slice(1) });
+        }
+        else if (ls[0].startsWith('> ')) slDeck.push({ type:'q', text:ls.join(' ').replace(/^>\s*/,'') });
+        else if (ls.slice(1).some(l => l.includes('|'))) slDeck.push({ type:'cols', title:ls[0], rows:ls.slice(1) });
+        else slDeck.push({ type:'list', title:ls[0], items:ls.slice(1) });
+      });
+      if (slI >= slDeck.length) slI = 0;
+      slRender();
+    }
+    function slRender() {
+      const th = SL_TH[document.getElementById('sl-th').value] || SL_TH.purple;
+      const s = slDeck[slI] || slDeck[0];
+      const v = document.getElementById('sl-view');
+      v.style.background = th.bg; v.style.color = th.fg;
+      let h = `<div style="position:absolute;top:0;left:0;right:0;height:6px;background:${th.acc};"></div>`;
+      if (s.type === 'cover') h += `<div style="text-align:center;"><h2 style="font-size:4.6cqw;font-weight:900;">${esc(s.title)}</h2><p style="opacity:0.75;margin-top:8px;">Media Toolkit Presentation</p></div>`;
+      else if (s.type === 'sec') h += `<h2 style="text-align:center;font-size:4.3cqw;font-weight:900;color:${th.acc};">${esc(s.title)}</h2>`;
+      else if (s.type === 'q') h += `<blockquote style="text-align:center;font-size:3.6cqw;font-weight:800;font-style:italic;">“${esc(s.text)}”</blockquote>`;
+      else if (s.type === 'cols') {
+        const L = [], R = [];
+        s.rows.forEach(r => { const [a, b] = r.split('|'); L.push(a.trim()); if (b) R.push(b.trim()); });
+        h += `<h3 style="color:${th.acc};font-size:3.3cqw;margin-bottom:12px;">${esc(s.title)}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:2.3cqw;"><div>${L.map(x => '• '+esc(x)).join('<br/>')}</div><div>${R.map(x => '• '+esc(x)).join('<br/>')}</div></div>`;
+      } else {
+        h += `<h3 style="color:${th.acc};font-size:3.3cqw;margin-bottom:12px;">${esc(s.title)}</h3><div style="font-size:2.5cqw;line-height:1.7;">${s.items.map(x => '• '+esc(x)).join('<br/>')}</div>`;
+      }
+      v.innerHTML = h;
+      document.getElementById('sl-idx').textContent = `${slI + 1} / ${slDeck.length}`;
+    }
+    function slNav(d) { slI = (slI + d + slDeck.length) % slDeck.length; slRender(); }
+    function slFull() { const v = document.getElementById('sl-view'); if (v.requestFullscreen) v.requestFullscreen(); }
+
+    // =========================================================================
+    // TOOL 8: VIRAL HOOKS GENERATOR
+    // =========================================================================
+    function hkGen() {
+      const t = (document.getElementById('hk-t').value || 'công cụ sáng tạo').trim();
+      const s = document.getElementById('hk-s').value;
+      const list = [
+        `[${s}] Đừng làm ${t} theo cách cũ nữa — thử ngay mẹo 3 giây này!`,
+        `90% người làm nội dung bỏ qua cách ${t} siêu nhanh và miễn phí 100% này.`,
+        `Tôi đã tiết kiệm 2 tiếng mỗi ngày nhờ bí quyết ${t} chỉ với 1 click.`,
+        `Sự thật ít ai nói về ${t} — xem hết để không bị tụt lại!`,
+        `Bạn vẫn đang tốn tiền cho ${t}? Đây là giải pháp miễn phí tốt hơn gấp 3 lần.`
+      ];
+      document.getElementById('hk-out').innerHTML = list.map((h, i) => `
+        <div class="info-box row" style="justify-content:space-between;">
+          <span data-h="${esc(h)}"><strong>#${i+1}:</strong> ${esc(h)}</span>
+          <button class="btn-xs" onclick="copyTxt(this.previousElementSibling.dataset.h,'Đã copy Hook #${i+1}!')">Copy</button>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeSearch(); closeTool(); }
+      if (curTool === 'slides' && !e.target.matches('input, textarea, select')) {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); slNav(1); }
+        if (e.key === 'ArrowLeft') slNav(-1);
+      }
+    });
+
+    // Initialize
+    setToolCat('Tất cả');
+    setAiCat('Tất cả');
+  </script>
+</body>
+</html>
